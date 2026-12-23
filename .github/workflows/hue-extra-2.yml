@@ -1,0 +1,254 @@
+name: Hue 095 paired 200 - seed 56 - part 2
+'on':
+  push:
+    branches:
+    - codex/hue-extra-095
+    paths:
+    - extra8/launch.txt
+permissions:
+  contents: read
+concurrency:
+  group: hue-extra-2
+  cancel-in-progress: false
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+jobs:
+  baseline:
+    name: ${{ matrix.key }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 135
+    strategy:
+      max-parallel: 10
+      fail-fast: false
+      matrix:
+        include:
+        - key: 200.10.2-56-A
+          instance: 200.10.2
+          ref: ''
+        - key: 200.10.4-56-A
+          instance: 200.10.4
+          ref: ''
+        - key: 200.20.2-56-A
+          instance: 200.20.2
+          ref: ''
+        - key: 200.20.4-56-A
+          instance: 200.20.4
+          ref: ''
+        - key: 200.30.2-56-A
+          instance: 200.30.2
+          ref: ''
+        - key: 200.30.4-56-A
+          instance: 200.30.4
+          ref: ''
+        - key: 200.40.2-56-A
+          instance: 200.40.2
+          ref: ''
+        - key: 200.40.4-56-A
+          instance: 200.40.4
+          ref: ''
+        - key: 200.10.2-56-cyclic
+          instance: 200.10.2
+          ref: ''
+        - key: 200.10.4-56-cyclic
+          instance: 200.10.4
+          ref: ''
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: '/extra8/*
+
+          !/extra8/inputs/
+
+          /extra8/inputs/${{ matrix.instance }}.zip
+
+          '
+    - name: One solver invocation
+      run: python3 -B extra8/run.py '${{ matrix.key }}'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: raw-${{ matrix.key }}
+        path: extra8/out/
+        if-no-files-found: error
+        retention-days: 30
+        overwrite: true
+  compare:
+    name: ${{ matrix.key }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 135
+    strategy:
+      max-parallel: 10
+      fail-fast: false
+      matrix:
+        include:
+        - key: 200.10.2-56-B
+          instance: 200.10.2
+          ref: 200.10.2-56-A
+        - key: 200.10.4-56-B
+          instance: 200.10.4
+          ref: 200.10.4-56-A
+        - key: 200.20.2-56-B
+          instance: 200.20.2
+          ref: 200.20.2-56-A
+        - key: 200.20.4-56-B
+          instance: 200.20.4
+          ref: 200.20.4-56-A
+        - key: 200.30.2-56-B
+          instance: 200.30.2
+          ref: 200.30.2-56-A
+        - key: 200.30.4-56-B
+          instance: 200.30.4
+          ref: 200.30.4-56-A
+        - key: 200.40.2-56-B
+          instance: 200.40.2
+          ref: 200.40.2-56-A
+        - key: 200.40.4-56-B
+          instance: 200.40.4
+          ref: 200.40.4-56-A
+        - key: 200.10.2-56-C
+          instance: 200.10.2
+          ref: 200.10.2-56-A
+        - key: 200.10.4-56-C
+          instance: 200.10.4
+          ref: 200.10.4-56-A
+        - key: 200.20.2-56-C
+          instance: 200.20.2
+          ref: 200.20.2-56-A
+        - key: 200.20.4-56-C
+          instance: 200.20.4
+          ref: 200.20.4-56-A
+        - key: 200.30.2-56-C
+          instance: 200.30.2
+          ref: 200.30.2-56-A
+        - key: 200.30.4-56-C
+          instance: 200.30.4
+          ref: 200.30.4-56-A
+        - key: 200.40.2-56-C
+          instance: 200.40.2
+          ref: 200.40.2-56-A
+        - key: 200.40.4-56-C
+          instance: 200.40.4
+          ref: 200.40.4-56-A
+        - key: 200.10.2-56-D
+          instance: 200.10.2
+          ref: 200.10.2-56-A
+        - key: 200.10.4-56-D
+          instance: 200.10.4
+          ref: 200.10.4-56-A
+        - key: 200.20.2-56-D
+          instance: 200.20.2
+          ref: 200.20.2-56-A
+        - key: 200.20.4-56-D
+          instance: 200.20.4
+          ref: 200.20.4-56-A
+        - key: 200.30.2-56-D
+          instance: 200.30.2
+          ref: 200.30.2-56-A
+        - key: 200.30.4-56-D
+          instance: 200.30.4
+          ref: 200.30.4-56-A
+        - key: 200.40.2-56-D
+          instance: 200.40.2
+          ref: 200.40.2-56-A
+        - key: 200.40.4-56-D
+          instance: 200.40.4
+          ref: 200.40.4-56-A
+        - key: 200.10.2-56-E
+          instance: 200.10.2
+          ref: 200.10.2-56-A
+        - key: 200.10.4-56-E
+          instance: 200.10.4
+          ref: 200.10.4-56-A
+        - key: 200.20.2-56-E
+          instance: 200.20.2
+          ref: 200.20.2-56-A
+        - key: 200.20.4-56-E
+          instance: 200.20.4
+          ref: 200.20.4-56-A
+        - key: 200.30.2-56-E
+          instance: 200.30.2
+          ref: 200.30.2-56-A
+        - key: 200.30.4-56-E
+          instance: 200.30.4
+          ref: 200.30.4-56-A
+        - key: 200.40.2-56-E
+          instance: 200.40.2
+          ref: 200.40.2-56-A
+        - key: 200.40.4-56-E
+          instance: 200.40.4
+          ref: 200.40.4-56-A
+        - key: 200.20.2-56-cyclic
+          instance: 200.20.2
+          ref: ''
+        - key: 200.20.4-56-cyclic
+          instance: 200.20.4
+          ref: ''
+        - key: 200.30.2-56-cyclic
+          instance: 200.30.2
+          ref: ''
+        - key: 200.30.4-56-cyclic
+          instance: 200.30.4
+          ref: ''
+        - key: 200.40.2-56-cyclic
+          instance: 200.40.2
+          ref: ''
+        - key: 200.40.4-56-cyclic
+          instance: 200.40.4
+          ref: ''
+        - key: 200.10.2-56-random
+          instance: 200.10.2
+          ref: ''
+        - key: 200.10.4-56-random
+          instance: 200.10.4
+          ref: ''
+        - key: 200.20.2-56-random
+          instance: 200.20.2
+          ref: ''
+        - key: 200.20.4-56-random
+          instance: 200.20.4
+          ref: ''
+        - key: 200.30.2-56-random
+          instance: 200.30.2
+          ref: ''
+        - key: 200.30.4-56-random
+          instance: 200.30.4
+          ref: ''
+        - key: 200.40.2-56-random
+          instance: 200.40.2
+          ref: ''
+        - key: 200.40.4-56-random
+          instance: 200.40.4
+          ref: ''
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: '/extra8/*
+
+          !/extra8/inputs/
+
+          /extra8/inputs/${{ matrix.instance }}.zip
+
+          '
+    - if: matrix.ref != ''
+      uses: actions/download-artifact@v4
+      with:
+        name: raw-${{ matrix.ref }}
+        path: extra8/baseline
+    - name: One solver invocation
+      run: python3 -B extra8/run.py '${{ matrix.key }}'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: raw-${{ matrix.key }}
+        path: extra8/out/
+        if-no-files-found: error
+        retention-days: 30
+        overwrite: true
+    needs: baseline
+    if: ${{ !cancelled() }}

@@ -1,0 +1,1 @@
+Paired n=200, data 0.95, truck 40 kg, seeds 56 and 57
